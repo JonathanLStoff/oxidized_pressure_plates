@@ -1,6 +1,3 @@
-//! Oxidized Pressure Plates on the engine: `plate` holds the eight plates and their rules,
-//! `shroud` makes the shrouded plates' sprites from the player's resource packs.
-
 mod plate;
 mod shroud;
 

@@ -1,24 +1,10 @@
-//! The shrouded plates' sprites, made while the client loads or reloads its resource packs: the
-//! winning pack's texture of the disguise block, with every pixel's alpha turned down.
-//!
-//! An atlas definition asks for one with an entry of type [`SOURCE`]:
-//! `{"type": "oxidized_pressure_plates:faded", "texture": "minecraft:block/obsidian",
-//! "sprite": "oxidized_pressure_plates:block/shrouded_obsidian", "alpha": 28}`.
-//!
-//! The files come from whatever packs the player has, so nothing in them is trusted: a file that
-//! cannot be read is an error, never a panic, and the next pack's is used instead.
-
 use mod_api::*;
 use std::io::Cursor;
 
-/// The sprite source type this mod answers for.
 pub const SOURCE: &str = "oxidized_pressure_plates:faded";
 
-/// The most RGBA bytes one texture may decode to (4096 by 4096), the same as `png`'s own limit on
-/// what it allocates. The header alone states a size, so it is checked before any buffer is made.
 const MAX_BYTES: usize = 64 << 20;
 
-/// An image: rows top first, four bytes (red, green, blue, alpha) a pixel.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Image {
     width: u32,
@@ -26,7 +12,6 @@ struct Image {
     rgba: Vec<u8>,
 }
 
-/// What an atlas entry asks for.
 #[derive(Debug, PartialEq, Eq)]
 struct Entry {
     texture: Identifier,
@@ -34,8 +19,6 @@ struct Entry {
     alpha: u8,
 }
 
-/// The sprite an atlas entry of type `source` asks for, or `None` when the type is not ours, or
-/// the entry or every pack's texture is unusable (logged).
 pub fn sprite(
     source: &str,
     config: &Tag,
@@ -65,7 +48,7 @@ fn entry(config: &Tag) -> Result<Entry, String> {
         }
         _ => Err(format!("the atlas entry has no text `{key}`")),
     };
-    // A JSON number arrives as the smallest tag that holds it.
+
     let alpha = match config.get("alpha") {
         Some(Tag::Byte(n)) => i64::from(*n),
         Some(Tag::Short(n)) => i64::from(*n),
@@ -80,7 +63,6 @@ fn entry(config: &Tag) -> Result<Entry, String> {
     })
 }
 
-/// The entry's texture from the highest pack whose file can be read: its first frame, faded.
 fn faded(entry: &Entry, resources: &dyn ResourceReader) -> Result<Image, String> {
     let texture = entry.texture.to_string();
     let (namespace, path) = texture
@@ -107,11 +89,10 @@ fn faded(entry: &Entry, resources: &dyn ResourceReader) -> Result<Image, String>
     Ok(image)
 }
 
-/// A PNG file of any colour type and bit depth as RGBA8.
 fn decode(bytes: &[u8]) -> Result<Image, String> {
     let error = |why: png::DecodingError| why.to_string();
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
-    // Palettes and small gray depths become 8 bit, tRNS an alpha channel, 16 bit loses its low byte.
+
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let header = decoder.read_header_info().map_err(error)?;
     let (width, height) = (header.width, header.height);
@@ -156,7 +137,6 @@ fn decode(bytes: &[u8]) -> Result<Image, String> {
     })
 }
 
-/// The bytes of a `width` by `height` RGBA image, if that can be counted.
 fn byte_count(width: u32, height: u32) -> Option<usize> {
     usize::try_from(width)
         .ok()?
@@ -164,10 +144,6 @@ fn byte_count(width: u32, height: u32) -> Option<usize> {
         .checked_mul(4)
 }
 
-/// The frame an animated texture shows first, by its `.mcmeta`; the whole image when that has no
-/// `animation`. As in vanilla, a frame is `width` by `height`, a side left out being the image's,
-/// or with neither a square of the image's smaller side; frames count left to right, then down.
-/// Numbers that do not fit the image give frame 0, or the whole image if that does not fit either.
 fn first_frame(image: Image, mcmeta: &[u8]) -> Image {
     let meta: serde_json::Value = match serde_json::from_slice(mcmeta) {
         Ok(meta) => meta,
@@ -206,7 +182,6 @@ fn whole_number(value: &serde_json::Value) -> Option<u32> {
     value.as_u64().and_then(|n| u32::try_from(n).ok())
 }
 
-/// Frame `index` of an image made of `width` by `height` frames, if it has that one.
 fn cut(image: &Image, width: u32, height: u32, index: u32) -> Option<Image> {
     let columns = image.width.checked_div(width).filter(|n| *n > 0)?;
     let rows = image.height.checked_div(height)?;
@@ -214,7 +189,7 @@ fn cut(image: &Image, width: u32, height: u32, index: u32) -> Option<Image> {
     if row >= rows {
         return None;
     }
-    // Inside the image from here on: neither product passes its sides.
+
     let (left, top) = (column * width, row * height);
     let line = byte_count(image.width, 1)?;
     let (start, length) = (byte_count(left, 1)?, byte_count(width, 1)?);
@@ -233,11 +208,10 @@ fn cut(image: &Image, width: u32, height: u32, index: u32) -> Option<Image> {
     })
 }
 
-/// Every pixel's alpha times `alpha` / 255, rounded; the colours stay.
 fn fade(image: &mut Image, alpha: u8) {
     for pixel in image.rgba.as_chunks_mut::<4>().0 {
         let product = u16::from(pixel[3]) * u16::from(alpha);
-        // At most 255 * 255 + 127, so it fits, and the quotient is at most 255.
+
         pixel[3] = ((product + 127) / 255) as u8;
     }
 }
@@ -250,7 +224,6 @@ mod tests {
     const PNG: &str = "minecraft:textures/block/obsidian.png";
     const MCMETA: &str = "minecraft:textures/block/obsidian.png.mcmeta";
 
-    /// Packs' files, lowest pack first.
     #[derive(Default)]
     struct Packs(Vec<(&'static str, Vec<u8>)>);
 
@@ -280,7 +253,6 @@ mod tests {
         ])
     }
 
-    /// What the hook pushes for the packs' files.
     fn run(files: Vec<(&'static str, Vec<u8>)>, alpha: Tag) -> Option<Image> {
         match sprite(SOURCE, &config(alpha), &Packs(files))? {
             SpriteSourceOutput::Pixels {
@@ -329,7 +301,6 @@ mod tests {
         out
     }
 
-    /// An RGBA image whose pixel at (x, y) is `at(x, y)`.
     fn image(width: u32, height: u32, at: impl Fn(u32, u32) -> [u8; 4]) -> Image {
         let pixels = (0..height).flat_map(|y| (0..width).map(move |x| (x, y)));
         Image {
@@ -354,7 +325,6 @@ mod tests {
         image(width, height, |_, _| rgba)
     }
 
-    /// Frames of 16 by 16, `columns` a row; frame n is the colour [n, 100, 200].
     fn sheet(columns: u32, rows: u32) -> Vec<u8> {
         png_of(&image(columns * 16, rows * 16, |x, y| {
             [(y / 16 * columns + x / 16) as u8, 100, 200, 255]
@@ -386,7 +356,7 @@ mod tests {
     fn own_transparency_is_multiplied_and_rounded() {
         let png = png_of(&image(3, 1, |x, _| [9, 8, 7, [0, 100, 255][x as usize]]));
         let made = run(vec![(PNG, png)], Tag::Byte(28)).unwrap();
-        // 100 * 28 / 255 = 10.98
+
         assert_eq!(made.rgba, [9, 8, 7, 0, 9, 8, 7, 11, 9, 8, 7, 28]);
         for own in 0..=255u8 {
             for alpha in 0..=255u8 {
@@ -419,7 +389,7 @@ mod tests {
         let two_clear = [[10, 20, 30, 0], second].concat();
         use BitDepth::*;
         use ColorType::*;
-        // Pixels 0 and 1, packed from the high bits.
+
         for (depth, data) in [
             (One, &[0b0100_0000][..]),
             (Two, &[0b0001_0000]),
@@ -437,7 +407,7 @@ mod tests {
         check(Grayscale, Eight, (2, 1), &[], &[], &[70, 90], &grays);
         let sixteen = [70, 1, 90, 1];
         check(Grayscale, Sixteen, (2, 1), &[], &[], &sixteen, &grays);
-        // tRNS makes one gray transparent.
+
         let one_clear = [70, 70, 70, 0, 90, 90, 90, 255];
         check(
             Grayscale,
@@ -481,17 +451,17 @@ mod tests {
             (r#"{"animation": {"frames": [2, 0]}}"#, 2),
             (r#"{"animation": {"frames": [{"index": 3, "time": 5}]}}"#, 3),
             (r#"{"animation": {"frames": []}}"#, 0),
-            // Not in the image: frame 0.
+
             (r#"{"animation": {"frames": [4]}}"#, 0),
             (r#"{"animation": {"frames": [4294967295]}}"#, 0),
             (r#"{"animation": {"frames": [-1]}}"#, 0),
             (r#"{"animation": {"width": 16, "height": 16}}"#, 0),
-            // One side given: the other is the image's.
+
             (r#"{"animation": {"height": 16, "frames": [1]}}"#, 1),
         ] {
             assert_eq!(with_mcmeta(sheet(1, 4), mcmeta), frame(first), "{mcmeta}");
         }
-        // Two columns: left to right, then down.
+
         let mcmeta = r#"{"animation": {"width": 16, "height": 16, "frames": [3]}}"#;
         assert_eq!(with_mcmeta(sheet(2, 3), mcmeta), frame(3));
     }
@@ -538,7 +508,6 @@ mod tests {
         assert_eq!(run(broken, Tag::Byte(28)), None);
     }
 
-    /// A chunk with its right checksum, so that only its content is wrong.
     fn chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
         let body = [&kind[..], data].concat();
         let mut crc = u32::MAX;
@@ -558,7 +527,7 @@ mod tests {
         assert!(decode(&good).is_ok());
         assert!(decode(&[]).is_err());
         assert!(decode(&[0xff; 500]).is_err());
-        // Cut anywhere, or any byte changed: an answer, never a panic. The end chunk alone may go.
+
         for end in 0..good.len() {
             let made = decode(&good[..end]);
             assert!(made.is_err() || end + 16 >= good.len(), "cut at {end}");
@@ -570,7 +539,7 @@ mod tests {
                 let _ = decode(&bad);
             }
         }
-        // Headers with sizes no buffer may be made for, and none at all.
+
         for (width, height) in [
             (0, 16),
             (16, 0),
@@ -587,7 +556,7 @@ mod tests {
             let bad = [&good[..8], &chunk(b"IHDR", &ihdr.concat()), &good[33..]].concat();
             assert!(decode(&bad).is_err(), "{width}x{height}");
         }
-        // An animated PNG that claims the most frames there can be.
+
         for frames in [0, 1, 0x7fff_ffff, u32::MAX] {
             let actl = [frames.to_be_bytes(), [0; 4]].concat();
             let bad = [&good[..33], &chunk(b"acTL", &actl), &good[33..]].concat();
