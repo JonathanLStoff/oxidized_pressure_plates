@@ -2,6 +2,10 @@
 
 Rust port of **Oxidized Pressure Plates** for the Horizon engine.
 
+## Screenshots
+
+![01_pressure_plates_showcase](screenshots/01_pressure_plates_showcase.png)
+
 ## Installing
 
 Install `oxidized_pressure_plates` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from [`JonathanLStoff/rekkit` releases](https://github.com/JonathanLStoff/rekkit/releases/tag/oxidized_pressure_plates) and place it in `horizon-native-mods/`.
