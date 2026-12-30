@@ -1,6 +1,16 @@
 # Oxidized Pressure Plates
 
-Rust port of **Oxidized Pressure Plates** for the Horizon engine.
+Independent Rust mod for the Horizon engine adding player-only obsidian pressure plates and mob-only mossy cobblestone pressure plates, each available in standard, silent, shrouded, and shrouded-silent variants.
+
+## Features
+- **Obsidian Pressure Plates:** Trigger only for players.
+- **Mossy Pressure Plates:** Trigger only for non-bat mobs.
+- **Silent Variants:** Operate without click sounds.
+- **Shrouded Variants:** Generate translucent disguise sprites directly from the player's active resource packs (ships zero Minecraft textures).
+
+## Files & Multiplayer
+- Server + client mod (`side = "both"`); plate trigger logic runs where the host installs the mod.
+- No network access, no subprocesses, no file writes, and no `unsafe` code.
 
 ## Screenshots
 
@@ -8,7 +18,7 @@ Rust port of **Oxidized Pressure Plates** for the Horizon engine.
 
 ## Installing
 
-Install `oxidized_pressure_plates` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from [`JonathanLStoff/rekkit` releases](https://github.com/JonathanLStoff/rekkit/releases/tag/oxidized_pressure_plates) and place it in `horizon-native-mods/`.
+Install `oxidized_pressure_plates` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from [Releases](https://github.com/JonathanLStoff/oxidized_pressure_plates/releases/latest) and place it in `horizon-native-mods/`.
 
 ## Building from Source
 

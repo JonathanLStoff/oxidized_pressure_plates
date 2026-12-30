@@ -3,6 +3,8 @@ name = "rekkit-oxidized_pressure_plates-hooks"
 version = "0.1.0"
 edition = "2024"
 publish = false
+authors = ["Taylor Gratzer (@Nickardson)", "Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
+repository = "https://github.com/JonathanLStoff/oxidized_pressure_plates"
 
 [lib]
 name = "oxidized_pressure_plates_hooks"
