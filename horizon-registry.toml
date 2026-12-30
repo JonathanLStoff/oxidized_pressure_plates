@@ -8,5 +8,5 @@ description = """
 
 Rust port of **Oxidized Pressure Plates** for the Horizon engine.
 """
-authors = ["Rekkit Contributors"]
+authors = ["Taylor Gratzer (@Nickardson)", "Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
 license = "MIT"

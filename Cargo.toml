@@ -2,9 +2,10 @@
 name = "oxidized_pressure_plates"
 version = "0.1.9"
 edition = "2021"
-authors = ["Rekkit Contributors"]
+authors = ["Taylor Gratzer (@Nickardson)", "Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
 description = "Oxidized Pressure Plates for Rekkit."
 license = "MIT"
+repository = "https://github.com/JonathanLStoff/oxidized_pressure_plates"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
