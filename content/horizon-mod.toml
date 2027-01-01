@@ -2,7 +2,7 @@
 
 id = "oxidized_pressure_plates"
 name = "Oxidized Pressure Plates"
-version = "0.1.10"
+version = "0.1.11"
 description = "Pressure plates that only players or only mobs can press, with silent and shrouded variants."
 authors = ["Taylor Gratzer (@Nickardson)", "Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
 api = "0.2"
