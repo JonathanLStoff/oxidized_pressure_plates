@@ -1,6 +1,8 @@
 # Oxidized Pressure Plates
 
-Independent Rust mod for the Horizon engine adding player-only obsidian pressure plates and mob-only mossy cobblestone pressure plates, each available in standard, silent, shrouded, and shrouded-silent variants.
+Based on [ObsidiPlates](https://www.curseforge.com/minecraft/mc-mods/obsidiplates) by Myrathi.
+
+Adds player-only obsidian pressure plates and mob-only mossy cobblestone pressure plates, each available in standard, silent, shrouded, and shrouded-silent variants.
 
 ## Features
 - **Obsidian Pressure Plates:** Trigger only for players.
