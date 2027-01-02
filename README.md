@@ -16,7 +16,11 @@ Adds player-only obsidian pressure plates and mob-only mossy cobblestone pressur
 
 ## Screenshots
 
-![01_pressure_plates_showcase](screenshots/01_pressure_plates_showcase.png)
+![Player plate](screenshots/01_player_plate.jpg)
+![Mob plate](screenshots/02_mob_plate.jpg)
+![Two doors](screenshots/03_two_doors.jpg)
+![All plates](screenshots/04_all_plates.jpg)
+![Plate close up](screenshots/05_plate_close_up.jpg)
 
 ## Installing
 
